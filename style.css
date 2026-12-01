@@ -1,0 +1,54 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #8fd3ff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; touch-action: none; }
+canvas { position: fixed; inset: 0; display: block; }
+.hidden { display: none !important; }
+
+button { font: inherit; border: 0; cursor: pointer; color: #fff; font-weight: 800; letter-spacing: .5px;
+  background: linear-gradient(#6fd64a, #3fa526); border-radius: 18px; box-shadow: 0 5px 0 #2a7a18, 0 8px 14px rgba(0,0,0,.25);
+  text-shadow: 0 2px 0 rgba(0,0,0,.25); transition: transform .08s; }
+button:active { transform: translateY(4px); box-shadow: 0 1px 0 #2a7a18; }
+button.big { font-size: 34px; padding: 14px 64px; }
+button.small { font-size: 18px; padding: 10px 22px; }
+button.primary { background: linear-gradient(#ffb93d, #f08a12); box-shadow: 0 5px 0 #b35f05, 0 8px 14px rgba(0,0,0,.25); }
+button.icon { width: 52px; height: 52px; font-size: 26px; padding: 0; border-radius: 14px; }
+button:disabled { filter: grayscale(1) brightness(.85); }
+
+.screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  background: rgba(20, 60, 30, .35); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.screen h1 { margin: 0; text-align: center; font-size: 64px; line-height: .95; color: #fff; text-shadow: 0 5px 0 #b3203a, 0 10px 20px rgba(0,0,0,.3); }
+.screen h1 span { color: #ffd23f; text-shadow: 0 5px 0 #c27a00, 0 10px 20px rgba(0,0,0,.3); }
+.screen h2 { margin: 0; color: #fff; font-size: 34px; text-shadow: 0 4px 0 rgba(0,0,0,.25); }
+.tag { margin: -6px 0 6px; color: #fff; font-weight: 700; text-shadow: 0 2px 0 rgba(0,0,0,.3); }
+
+#grid { display: grid; grid-template-columns: repeat(4, 92px); gap: 16px; }
+#grid button { height: 92px; font-size: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+#grid button .st { font-size: 15px; margin-top: 6px; color: #ffe26a; letter-spacing: 1px; }
+#grid button .st .off { color: rgba(255,255,255,.35); }
+
+.overlay { background: rgba(0,0,0,.4); }
+.card { background: linear-gradient(#fff8e6, #ffe9b8); border-radius: 26px; padding: 22px 34px 26px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  box-shadow: 0 10px 0 #d59b3a, 0 20px 40px rgba(0,0,0,.35); animation: pop .35s cubic-bezier(.2,1.6,.5,1); }
+.card h2 { color: #e8344a; text-shadow: 0 3px 0 rgba(0,0,0,.12); }
+#rStars { font-size: 56px; letter-spacing: 6px; color: #ffc61a; text-shadow: 0 4px 0 #c27a00; }
+#rStars .off { color: #d8c9a6; text-shadow: none; }
+#rScore { font-size: 22px; font-weight: 800; color: #6b4a1a; }
+.card .row { display: flex; gap: 12px; margin-top: 6px; }
+@keyframes pop { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+#hud { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none;
+  padding: calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); }
+#hud button { pointer-events: auto; margin-left: 8px; }
+#lvl { color: #fff; font-weight: 800; font-size: 18px; text-shadow: 0 2px 0 rgba(0,0,0,.3); }
+#score { color: #fff; font-weight: 900; font-size: 34px; text-shadow: 0 3px 0 rgba(0,0,0,.3); }
+
+#hint { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); background: rgba(0,0,0,.55); color: #fff; font-weight: 800;
+  font-size: 22px; text-align: center; padding: 12px 22px; border-radius: 16px; pointer-events: none; }
+#hint small { font-weight: 600; font-size: 15px; opacity: .9; }
+
+@media (max-height: 420px) {
+  .screen h1 { font-size: 48px; }
+  button.big { font-size: 26px; padding: 10px 48px; }
+  #grid { grid-template-columns: repeat(8, 70px); gap: 10px; }
+  #grid button { height: 70px; font-size: 26px; }
+  #rStars { font-size: 42px; }
+}

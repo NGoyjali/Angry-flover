@@ -1,0 +1,54 @@
+﻿<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>Angry Flower</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div id="lvl">Səviyyə 1</div>
+      <div id="score">0</div>
+    </div>
+    <div class="hud-right">
+      <button id="bRestart" class="icon" aria-label="Yenidən">&#8635;</button>
+      <button id="bMenu" class="icon" aria-label="Menyu">&#9776;</button>
+    </div>
+  </div>
+
+  <div id="hint" class="hidden">Çiçəyi geri dart və burax!<br><small>Uçarkən ekrana toxun: xüsusi güc</small></div>
+
+  <div id="menu" class="screen">
+    <h1>Angry<br><span>Flower</span></h1>
+    <p class="tag">Bağı ziyanvericilərdən qoru!</p>
+    <button id="bPlay" class="big">Oyna</button>
+    <button id="bSound" class="small">Səs: Açıq</button>
+  </div>
+
+  <div id="levels" class="screen hidden">
+    <h2>Səviyyə seç</h2>
+    <div id="grid"></div>
+    <button id="bBack" class="small">Geri</button>
+  </div>
+
+  <div id="result" class="screen overlay hidden">
+    <div class="card">
+      <h2 id="rTitle"></h2>
+      <div id="rStars"></div>
+      <div id="rScore"></div>
+      <div class="row">
+        <button id="rMenu" class="small">Səviyyələr</button>
+        <button id="rRetry" class="small">Yenidən</button>
+        <button id="rNext" class="small primary">Növbəti</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="lib/matter.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
