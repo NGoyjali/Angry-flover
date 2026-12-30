@@ -2,6 +2,7 @@ package az.angryflower.game;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -14,6 +15,15 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         hideSystemBars();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                // The game goes up one screen; on the main menu it closes.
+                getBridge().getWebView().evaluateJavascript("window.__af ? window.__af.back() : false", handled -> {
+                    if (!"true".equals(handled)) finish();
+                });
+            }
+        });
     }
 
     @Override

@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <title>Angry Flower</title>
+  <meta name="theme-color" content="#5fc0f5">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,12 +19,14 @@
       <div id="score">0</div>
     </div>
     <div class="hud-right">
+      <button id="bMute" class="icon" aria-label="Səs"></button>
       <button id="bRestart" class="icon" aria-label="Yenidən">&#8635;</button>
       <button id="bMenu" class="icon" aria-label="Menyu">&#9776;</button>
     </div>
   </div>
 
-  <div id="hint" class="hidden">Çiçəyi geri dart və burax!<br><small>Uçarkən ekrana toxun: xüsusi güc</small></div>
+  <div id="hint" class="hidden"></div>
+  <div id="turn">Telefonu yan çevir</div>
 
   <div id="menu" class="screen">
     <h1>Angry<br><span>Flower</span></h1>

@@ -20,7 +20,9 @@ button:disabled { filter: grayscale(1) brightness(.85); }
 .screen h2 { margin: 0; color: #fff; font-size: 34px; text-shadow: 0 4px 0 rgba(0,0,0,.25); }
 .tag { margin: -6px 0 6px; color: #fff; font-weight: 700; text-shadow: 0 2px 0 rgba(0,0,0,.3); }
 
-#grid { display: grid; grid-template-columns: repeat(4, 92px); gap: 16px; }
+#levels { overflow-y: auto; justify-content: safe center; touch-action: pan-y; }
+#levels > * { flex: none; }
+#grid { display: grid; grid-template-columns: repeat(5, 92px); gap: 16px; }
 #grid button { height: 92px; font-size: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
 #grid button .st { font-size: 15px; margin-top: 6px; color: #ffe26a; letter-spacing: 1px; }
 #grid button .st .off { color: rgba(255,255,255,.35); }
@@ -45,10 +47,17 @@ button:disabled { filter: grayscale(1) brightness(.85); }
   font-size: 22px; text-align: center; padding: 12px 22px; border-radius: 16px; pointer-events: none; }
 #hint small { font-weight: 600; font-size: 15px; opacity: .9; }
 
+#turn { display: none; position: fixed; left: 50%; top: 40%; transform: translateX(-50%); white-space: nowrap; background: rgba(0,0,0,.55); color: #fff; font-weight: 800;
+  font-size: 20px; padding: 12px 22px; border-radius: 16px; pointer-events: none; }
+@media (orientation: portrait) and (max-width: 600px) {
+  #hud:not(.hidden) ~ #turn { display: block; }
+  #grid { grid-template-columns: repeat(4, 74px); gap: 12px; }
+  #grid button { height: 74px; font-size: 26px; }
+}
 @media (max-height: 420px) {
   .screen h1 { font-size: 48px; }
   button.big { font-size: 26px; padding: 10px 48px; }
-  #grid { grid-template-columns: repeat(8, 70px); gap: 10px; }
+  #grid { grid-template-columns: repeat(7, 70px); gap: 10px; }
   #grid button { height: 70px; font-size: 26px; }
   #rStars { font-size: 42px; }
 }
