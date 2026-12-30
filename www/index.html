@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <canvas id="gl"></canvas>
   <canvas id="c"></canvas>
 
   <div id="hud" class="hidden">
@@ -32,7 +33,10 @@
     <h1>Angry<br><span>Flower</span></h1>
     <p class="tag">Bağı ziyanvericilərdən qoru!</p>
     <button id="bPlay" class="big">Oyna</button>
-    <button id="bSound" class="small">Səs: Açıq</button>
+    <div class="row">
+      <button id="bSound" class="small">Səs: Açıq</button>
+      <button id="bGfx" class="small">Qrafika: Avtomatik</button>
+    </div>
   </div>
 
   <div id="levels" class="screen hidden">
@@ -55,6 +59,8 @@
   </div>
 
   <script src="lib/matter.min.js"></script>
+  <script src="lib/three.min.js"></script>
+  <script src="scene.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

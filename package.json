@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "node serve.js"
+    "start": "node serve.js",
+    "build:three": "esbuild tools/three-entry.js --bundle --minify --format=iife --global-name=THREE --target=es2020 --legal-comments=inline --outfile=www/lib/three.min.js"
   },
   "keywords": [],
   "author": "",
@@ -15,5 +16,9 @@
     "@capacitor/cli": "^9.0.0",
     "@capacitor/core": "^9.0.0",
     "matter-js": "^0.20.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
   }
 }

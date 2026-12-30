@@ -1,4 +1,5 @@
-/* Angry Flower — slingshot physics game. Matter.js for physics, Canvas 2D for drawing. */
+/* Angry Flower — slingshot physics game. Matter.js for physics, scene.js for the 3D picture.
+   Without WebGL, or with the simple graphics setting, everything is drawn here with Canvas 2D. */
 (() => {
   'use strict';
   const { Engine, Bodies, Body, Composite, Events, Sleeping } = Matter;
@@ -34,6 +35,8 @@
   }
   // Pests are big (r = 44), so frames that hold one inside are at least 150 wide and 100 tall.
   const pest = (L, x, surface, r = 44) => L.p.push({ x, y: surface - r - 1, r });
+  // Terrorists wear a helmet: the first good hit only knocks it off.
+  const terror = (L, x, surface, r = 46) => L.p.push({ x, y: surface - r - 1, r, terror: true });
   const mk = (f) => ({ b: [], p: [], f });
   // An exploding barrel standing on a surface, and a floating or standing island. isle returns its top.
   const barrel = (L, x, surface) => L.b.push({ x, y: surface - 32, w: 48, h: 64, m: 'barrel' });
@@ -114,26 +117,50 @@
       const a = frame(L, 1120, G, 180, 130, 'stone', 'glass'); pest(L, 1120, G); pest(L, 1120, a);
       barrel(L, 1255, G);
       const b = frame(L, 1390, G, 180, 130, 'stone', 'glass'); pest(L, 1390, G); pest(L, 1390, b);
-      const c = frame(L, 1390, b, 150, 100, 'wood'); pest(L, 1390, c); return L; },
+      const c = frame(L, 1390, b, 150, 100, 'wood'); terror(L, 1390, c); return L; },
     // 13: the castle
-    () => { const L = mk(['rose', 'sun', 'daisy', 'sun', 'rose']);
+    () => { const L = mk(['rose', 'sun', 'daisy', 'sun', 'rose', 'daisy']);
       const P = isle(L, 1240, G - 60, 620, 60);
       const l = frame(L, 1030, P, 150, 110, 'stone'), m = frame(L, 1240, P, 200, 110, 'stone'), r = frame(L, 1450, P, 150, 110, 'stone');
       pest(L, 1030, P); barrel(L, 1240, P); pest(L, 1450, P);
       const l2 = frame(L, 1030, l, 150, 100, 'glass', 'wood'), r2 = frame(L, 1450, r, 150, 100, 'glass', 'wood');
       pest(L, 1030, l); pest(L, 1450, r); pest(L, 1030, l2); pest(L, 1450, r2);
       const m2 = frame(L, 1240, m, 180, 100, 'stone', 'wood'); pest(L, 1240, m);
-      const m3 = frame(L, 1240, m2, 160, 100, 'wood'); pest(L, 1240, m2); pest(L, 1240, m3); return L; },
+      const m3 = frame(L, 1240, m2, 160, 100, 'wood'); pest(L, 1240, m2); terror(L, 1240, m3); return L; },
+    // 14: night camp, two watchtowers
+    () => { const L = mk(['rose', 'sun', 'daisy', 'rose']);
+      const a = frame(L, 1000, G, 160, 120, 'wood'), a2 = frame(L, 1000, a, 160, 105, 'wood'); pest(L, 1000, G); pest(L, 1000, a); terror(L, 1000, a2);
+      L.b.push({ x: 1210, y: G - 70, w: 40, h: 140, m: 'stone' });
+      const b = frame(L, 1370, G, 170, 120, 'stone', 'wood'), b2 = frame(L, 1370, b, 160, 105, 'wood'); pest(L, 1370, G); barrel(L, 1500, G); pest(L, 1370, b); terror(L, 1370, b2); return L; },
+    // 15: a bridge between two rocks
+    () => { const L = mk(['daisy', 'sun', 'rose', 'sun']);
+      const l = isle(L, 960, G - 170, 150, 170); isle(L, 1420, G - 170, 150, 170);
+      for (const [x, w] of [[1073, 126], [1190, 106], [1307, 126]]) L.b.push({ x, y: l - 10, w, h: 20, m: 'wood' });
+      L.b.push({ x: 1137, y: G - 85, w: 22, h: 170, m: 'wood' }, { x: 1243, y: G - 85, w: 22, h: 170, m: 'wood' });
+      terror(L, 936, l); terror(L, 1444, l); pest(L, 1190, l - 20); barrel(L, 1190, G); pest(L, 1062, G); pest(L, 1318, G); return L; },
+    // 16: the headquarters
+    () => { const L = mk(['rose', 'daisy', 'sun', 'daisy', 'sun', 'rose']);
+      const P = isle(L, 1270, G - 50, 600, 50);
+      const a = frame(L, 1070, P, 160, 120, 'stone'), b = frame(L, 1270, P, 200, 120, 'stone', 'wood'), c = frame(L, 1470, P, 160, 120, 'stone');
+      pest(L, 1070, P); terror(L, 1270, P); pest(L, 1470, P);
+      const a2 = frame(L, 1070, a, 150, 105, 'wood'), c2 = frame(L, 1470, c, 150, 105, 'wood'); pest(L, 1070, a); pest(L, 1470, c); terror(L, 1070, a2); terror(L, 1470, c2);
+      barrel(L, 1230, b); barrel(L, 1310, b); const b2 = frame(L, 1270, b, 190, 110, 'glass', 'wood'); const b3 = frame(L, 1270, b2, 160, 105, 'wood'); pest(L, 1270, b2); terror(L, 1270, b3);
+      frame(L, 860, G, 150, 105, 'wood'); pest(L, 860, G); return L; },
   ];
 
+  // Light and weather of each level.
+  const themeOf = (i) => (i < 4 ? 'morning' : i < 8 ? 'day' : i < 13 ? 'sunset' : 'night');
   const HINTS = {
     0: 'Çiçəyi geri dart və burax!<br><small>Uçarkən ekrana toxun: xüsusi güc</small>',
     8: 'Qırmızı çəllək partlayır!<br><small>Onu vur, ətrafdakıların hamısı uçsun</small>',
+    11: 'Diqqət: terrorçu!<br><small>Birinci zərbə dəbilqəni salır, ikinci onu məğlub edir</small>',
   };
+
+  const TITLES = ['Bağın qapısı', 'Qonşu qala', 'Üç mərtəbə', 'Daş ürək', 'Piramida', 'Təpədəkilər', 'Şüşə saray', 'Böyük körpü', 'Partlayan çəllək', 'Barıt qülləsi', 'Uçan adalar', 'Sığınacaq', 'Qürub qalası', 'Gecə düşərgəsi', 'Uçurum körpüsü', 'Qərargah'];
 
   // ---------- Save data ----------
   const SAVE_KEY = 'angryflower_v1';
-  let save = { unlocked: 1, stars: [], best: [], sound: true };
+  let save = { unlocked: 1, stars: [], best: [], sound: true, gfx: 'auto' };
   try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { /* fresh save */ }
   // Whoever finished the last level of an older version may go on with the new ones.
   while (save.unlocked < LEVELS.length && save.stars[save.unlocked - 1] > 0) save.unlocked++;
@@ -177,9 +204,27 @@
     boom: () => { noise(0.7, 0.6, 1400, 60); tone(110, 30, 0.6, 'sine', 0.5); tone(300, 1200, 0.15, 'square', 0.06, 0.05); },
     giggle: () => [0, 0.11, 0.22, 0.33, 0.44].forEach((d, i) => tone(900 + (i % 2) * 180, 700, 0.09, 'triangle', 0.07, d)),
     laugh: () => [0, 0.14, 0.28].forEach((d, i) => tone(660 - i * 60, 600 - i * 60, 0.12, 'sine', 0.08, d)),
+    clang: () => { tone(1900, 1500, 0.35, 'triangle', 0.12); tone(2870, 2500, 0.25, 'sine', 0.06); noise(0.08, 0.2, 6000, 2000, 'highpass'); },
     win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.22, 'triangle', 0.15, i * 0.13)),
     lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, f * 0.98, 0.3, 'triangle', 0.13, i * 0.18)),
   };
+
+  // Quiet film music, played note by note: a slow chord and a few soft tones above it.
+  const CHORDS = { morning: [[196, 247, 294], [165, 196, 247], [131, 165, 196], [147, 185, 220]], day: [[196, 247, 294], [147, 185, 220], [165, 196, 247], [131, 165, 196]],
+    sunset: [[165, 196, 247], [131, 165, 196], [196, 247, 294], [147, 185, 220]], night: [[110, 131, 165], [87, 110, 131], [98, 117, 147], [82, 104, 123]] };
+  let musicAt = 0, bar = 0;
+  function music() {
+    if (!save.sound || !ac || ac.state !== 'running') return;
+    if (musicAt < ac.currentTime) musicAt = ac.currentTime + 0.1;
+    if (musicAt > ac.currentTime + 0.5) return;
+    const theme = engine ? themeOf(levelIdx) : 'morning', c = CHORDS[theme][bar++ % 4], t = musicAt, len = 4.4;
+    const note = (f, at, dur, vol, type) => { const o = ac.createOscillator(), g = ac.createGain(), l = ac.createBiquadFilter(); o.type = type; o.frequency.value = f; l.frequency.value = 900;
+      g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(vol, at + dur * 0.35); g.gain.linearRampToValueAtTime(0.0001, at + dur); o.connect(l).connect(g).connect(ac.destination); o.start(at); o.stop(at + dur + 0.05); };
+    note(c[0] / 2, t, len + 0.8, 0.05, 'triangle'); for (const f of c) { note(f, t, len + 0.8, 0.018, 'sawtooth'); note(f * 1.004, t, len + 0.8, 0.014, 'sawtooth'); }
+    for (let i = 0; i < 3; i++) if (Math.random() < 0.7) note(c[Math.floor(Math.random() * 3)] * (theme === 'night' ? 2 : 4), t + i * 1.4 + 0.3, 1.1, 0.014, 'sine');
+    musicAt += len;
+  }
+  document.addEventListener('visibilitychange', () => { if (ac) { if (document.hidden) ac.suspend(); else if (save.sound) ac.resume(); } });
 
   // ---------- Canvas & view ----------
   const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
@@ -190,10 +235,14 @@
     canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
     canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
     scale = Math.min(cw / W, ch / H);
-    offX = (cw - W * scale) / 2; offY = ch - H * scale;
+    offX = (cw - W * scale) / 2; offY = ch - H * scale; camSnap();
   }
+  // The camera: the world point in the middle of the screen, and a zoom. At rest the whole level is visible.
+  const cam = { x: 0, y: 0, z: 1, vx: 0, vy: 0 };
+  const camHome = () => ({ x: (cw / 2 - offX) / scale, y: (ch / 2 - offY) / scale, z: 1 });
+  function camSnap() { Object.assign(cam, camHome(), { vx: 0, vy: 0 }); }
   window.addEventListener('resize', resize); resize();
-  const toWorld = (e) => ({ x: (e.clientX - offX) / scale, y: (e.clientY - offY) / scale });
+  const toWorld = (e) => ({ x: (e.clientX - cw / 2) / (scale * cam.z) + cam.x, y: (e.clientY - ch / 2) / (scale * cam.z) + cam.y });
 
   // ---------- Game state ----------
   let engine = null, state = 'menu', levelIdx = 0;
@@ -201,6 +250,8 @@
   let time = 0, levelStart = 0, launchT = 0, quietSince = 0, winT = 0, endAt = 0, abilityUsed = false, wonFromAim = false;
   let dragging = false, dragId = null, shots = 0, pull = { x: 0, y: 0 };
   let particles = [], texts = [], leavers = [], toRemove = new Set(), shake = 0, flash = 0;
+  let intro = 0, slow = 0, blast = null, lastKill = null, clock = 0; // film effects, in real seconds
+  const calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const clouds = Array.from({ length: 6 }, (_, i) => ({ x: i * 320 + Math.random() * 200, y: 60 + Math.random() * 180, s: 0.6 + Math.random() * 0.7 }));
 
   const $ = (id) => document.getElementById(id);
@@ -229,13 +280,14 @@
     }
     for (const p of L.p) {
       const body = Bodies.circle(p.x, p.y, p.r, { density: 0.0003, friction: 0.7, restitution: 0.15 });
-      Object.assign(body, { kind: 'pest', hp: 12, maxHp: 12, r: p.r, blink: Math.random() * 4 });
+      Object.assign(body, { kind: 'pest', hp: p.terror ? 60 : 12, maxHp: p.terror ? 60 : 12, terror: !!p.terror, armor: !!p.terror, r: p.r, blink: Math.random() * 4 });
       Composite.add(engine.world, body);
     }
     Events.on(engine, 'collisionStart', onCollide);
     queue = [...L.f]; totalFlowers = queue.length; current = queue.shift();
     projectiles = []; particles = []; texts = []; leavers = []; toRemove.clear();
     score = 0; alivePests = L.p.length; abilityUsed = false; dragging = false; quietSince = 0; shots = 0; shake = 0; flash = 0;
+    intro = calm ? 0 : INTRO; slow = 0; blast = null; lastKill = null;
     levelStart = time; state = 'aim';
     $('lvl').textContent = 'Səviyyə ' + (i + 1);
     updateScore();
@@ -245,6 +297,7 @@
     announce(current);
   }
 
+  const INTRO = 2.6;
   function announce(type) {
     if (type && type !== 'rose') texts.push({ x: SLING.x + 10, y: SLING.y - 90, text: FLOWERS[type].name, life: 1.8, max: 1.8, size: 26, color: '#fff' });
   }
@@ -262,21 +315,31 @@
       const a = pr.bodyA, b = pr.bodyB;
       // A flower landing on a man blows him up instantly; the flower survives and cheers.
       for (const [f, m] of [[a, b], [b, a]]) {
-        if (f.kind === 'flower' && m.kind === 'pest' && !m.dead) { f.happy = true; destroy(m); }
+        if (f.kind === 'flower' && m.kind === 'pest' && !m.dead) {
+          if (!m.armor && time - (m.armorT ?? -9) > 0.25) { f.happy = true; destroy(m); } else if (m.armor && Math.hypot(f.velocity.x - m.velocity.x, f.velocity.y - m.velocity.y) > 3) helmetOff(m);
+        }
       }
       const rv = Math.hypot(a.velocity.x - b.velocity.x, a.velocity.y - b.velocity.y);
       if (rv < 2) continue;
+      if (rv > 4 && (a.kind === 'ground' || b.kind === 'ground' || a.isStatic || b.isStatic)) { const o = a.isStatic ? b : a; puff(o.position.x, o.position.y + (o.r || Math.min(o.w, o.h) / 2 || 0), 4, '#b39a78', 1.6); }
       damage(a, b, rv); damage(b, a, rv);
       if (rv > 4) { sfx.hit(Math.min(1, rv / 18)); if (rv > 10) shake = Math.max(shake, rv * 0.6); }
     }
   }
   function damage(t, other, rv) {
     if ((t.kind !== 'block' && t.kind !== 'pest') || t.dead) return;
+    if (time - (t.armorT ?? -9) < 0.25) return; // the helmet took this hit
     const m = other.isStatic ? 3 : Math.max(0.3, Math.min(3, other.mass / 2));
     let d = rv * 6 * m;
     if (other.kind === 'flower') d *= 1.5;
+    if (t.armor) d *= 0.4;
     t.hp -= d; t.hitT = time;
-    if (t.hp <= 0) destroy(t);
+    if (t.hp <= 0) destroy(t); else if (t.armor && t.hp < t.maxHp / 2) helmetOff(t);
+  }
+  function helmetOff(m) {
+    m.armor = false; m.armorT = time; m.hitT = time; sfx.clang(); shake = Math.max(shake, 8);
+    burst(m.position.x, m.position.y - m.r, ['#6b7048', '#4a4f30', '#8d9266'], 14, 7);
+    texts.push({ x: m.position.x, y: m.position.y - m.r - 24, text: 'Dəbilqə düşdü!', life: 1.3, max: 1.3, size: 26, color: '#ffe26a' });
   }
 
   function destroy(b, silent) {
@@ -284,25 +347,26 @@
     b.dead = true; toRemove.add(b);
     const { x, y } = b.position;
     if (b.kind === 'pest') {
-      alivePests--;
+      alivePests--; lastKill = { x, y };
       if (!silent) {
         // big explosion: shockwave rings, fire, green bits and beard hair
         sfx.boom();
         burst(x, y, ['#ffd23f', '#ff8a1f', '#ff4a1a', '#fff3b0'], 30, 10);
-        burst(x, y, ['#7bd23c', '#a6e86a', '#4b9a1f', '#4a2c14', '#3a2210'], 34, 8);
+        burst(x, y, b.terror ? ['#16181c', '#2b2e34', '#5b603c', '#8d8250'] : ['#7bd23c', '#a6e86a', '#4b9a1f', '#4a2c14', '#3a2210'], 34, 8);
+        puff(x, y, 9, '#5a544c', 4); blast = { x, y, k: 0.6 };
         particles.push({ ring: true, x, y, rad: b.r * 0.6, grow: 9, life: 0.45, max: 0.45, c: '#fff3b0' });
         particles.push({ ring: true, x, y, rad: b.r * 0.3, grow: 6, life: 0.6, max: 0.6, c: '#ff8a1f' });
         shake = Math.max(shake, 16); flash = Math.max(flash, 0.18);
       }
-      addScore(500, x, y - 30, '#d4ff8a');
+      addScore(b.terror ? 1000 : 500, x, y - 30, '#d4ff8a');
       // The last one can still fall after the last flower has gone.
       if (alivePests <= 0 && (state === 'aim' || state === 'fly' || state === 'over')) {
         dragging = false;
-        wonFromAim = state === 'aim'; state = 'winwait'; winT = time;
+        wonFromAim = state === 'aim'; state = 'winwait'; winT = time; if (!calm) slow = 1.1;
       }
     } else if (b.kind === 'block') {
       const m = MATS[b.mat];
-      if (!silent) { sfx[b.mat](); burst(x, y, [m.fill, m.dark], b.mat === 'glass' ? 16 : 12, 4, b.mat === 'glass'); }
+      if (!silent) { sfx[b.mat](); burst(x, y, [m.fill, m.dark], b.mat === 'glass' ? 16 : 12, 4, b.mat === 'glass'); if (b.mat !== 'glass') puff(x, y, 5, b.mat === 'stone' ? '#a9a49c' : '#b08a5c', 2.5); }
       addScore(m.score, x, y - 20);
       if (b.mat === 'barrel' && !silent) explode(x, y);
     }
@@ -312,6 +376,7 @@
   function explode(x, y) {
     sfx.boom();
     burst(x, y, ['#ffd23f', '#ff8a1f', '#ff4a1a', '#fff3b0', '#555'], 40, 13);
+    puff(x, y, 18, '#4a4238', 7); blast = { x, y, k: 1 };
     particles.push({ ring: true, x, y, rad: 20, grow: 11, life: 0.4, max: 0.4, c: '#ffd23f' });
     shake = Math.max(shake, 22); flash = Math.max(flash, 0.22);
     for (const t of Composite.allBodies(engine.world)) {
@@ -331,8 +396,13 @@
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, v = Math.random() * sp + 1;
       particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 0.6 + Math.random() * 0.6, max: 1.2,
-        c: colors[i % colors.length], s: 3 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, shard });
+        c: colors[i % colors.length], spark: /^#ff[d8f4]/.test(colors[i % colors.length]) && sp > 6, s: 3 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, shard });
     }
+  }
+
+  function puff(x, y, n, c, sp) { // dust and smoke
+    if (particles.length > 500) return;
+    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = Math.random() * sp, l = 0.7 + Math.random() * 0.9; particles.push({ smoke: true, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.5 - 0.6, life: l, max: l, c, s: 26 + Math.random() * 40, rot: Math.random() * 6, vr: 0.01 }); }
   }
 
   function wakeAll() { for (const b of Composite.allBodies(engine.world)) if (!b.isStatic) Sleeping.set(b, false); }
@@ -434,6 +504,7 @@
     for (const p of particles) {
       p.life -= STEP / 1000;
       if (p.ring) { p.rad += p.grow; continue; }
+      if (p.smoke) { p.vx *= 0.95; p.vy = p.vy * 0.95 - 0.02; p.x += p.vx; p.y += p.vy; p.rot += p.vr; continue; }
       p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.rot += p.vr;
     }
     for (const l of leavers) {
@@ -449,6 +520,8 @@
     shake *= 0.88; flash = Math.max(0, flash - STEP / 1000);
 
     if (state === 'fly') {
+      const p0 = projectiles[0]; // a few petals stay in the air behind the flower
+      if (p0 && !p0.dead && p0.speed > 6 && Math.random() < 0.35) particles.push({ x: p0.position.x, y: p0.position.y, vx: p0.velocity.x * 0.15, vy: p0.velocity.y * 0.15, life: 0.9, max: 0.9, c: FLOWERS[p0.ft].petal, s: 5, rot: Math.random() * 6, vr: 0.15 });
       const t = time - launchT;
       const moving = Composite.allBodies(engine.world).some((b) =>
         !b.isStatic && !b.isSleeping && b.speed > 0.3 && !(b.kind === 'flower' && t > 5));
@@ -479,6 +552,7 @@
   canvas.addEventListener('pointerdown', (e) => {
     audio();
     if (dragging) return; // one finger aims
+    if (intro > 0) { intro = 0; camSnap(); } // a touch skips the opening shot
     const p = toWorld(e);
     if (state === 'aim' && Math.hypot(p.x - SLING.x, p.y - SLING.y) < 110) {
       dragging = true; dragId = e.pointerId; pull = { x: SLING.x, y: SLING.y }; movePull(p); sfx.stretch();
@@ -608,7 +682,25 @@
     ctx.restore();
   }
 
+  // The masked terrorist for the simple graphics.
+  function drawTerror(b, lookX, lookY) {
+    const { x, y } = b.position, r = b.r, la = Math.atan2(lookY - y, lookX - x);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.max(-0.5, Math.min(0.5, b.angle * 0.25)));
+    ctx.fillStyle = b.hitT && time - b.hitT < 0.2 ? '#6a2a2a' : '#20232a'; ctx.strokeStyle = '#0b0c0f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#6b7048'; ctx.beginPath(); ctx.arc(0, 0, r, Math.PI * 0.12, Math.PI * 0.88); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#4a4f30'; for (const s of [-1, 0, 1]) ctx.fillRect(s * r * 0.45 - r * 0.15, r * 0.48, r * 0.3, r * 0.28);
+    ctx.fillStyle = '#d3a07c'; ctx.beginPath(); ctx.ellipse(0, -r * 0.12, r * 0.68, r * 0.2, 0, 0, 7); ctx.fill();
+    for (const s of [-1, 1]) {
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s * r * 0.3, -r * 0.12, r * 0.14, 0, 7); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(s * r * 0.3 + Math.cos(la) * r * 0.05, -r * 0.12 + Math.sin(la) * r * 0.05, r * 0.07, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#111'; ctx.lineWidth = r * 0.09; ctx.beginPath(); ctx.moveTo(s * r * 0.5, -r * 0.36); ctx.lineTo(s * r * 0.12, -r * 0.24); ctx.stroke();
+    }
+    if (b.armor) { ctx.fillStyle = '#7d8258'; ctx.strokeStyle = '#3c4026'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, -r * 0.1, r * 1.06, Math.PI * 1.1, Math.PI * 1.9); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+  }
+
   function drawPest(b, lookX, lookY) {
+    if (b.terror) { drawTerror(b, lookX, lookY); return; }
     const { x, y } = b.position, r = b.r;
     // Human-like green worm-man that laughs at you; gets scared when a flower flies close.
     const hurt = b.hitT && time - b.hitT < 0.2;
@@ -764,14 +856,82 @@
     }
   }
 
+  // ---------- Camera work ----------
+  function direct(dt) {
+    const home = camHome(); let goal = home, speed = 4; clock += dt;
+    intro = Math.max(0, intro - dt); slow = Math.max(0, slow - dt); if (blast) { blast.k -= dt * 2.6; if (blast.k <= 0) blast = null; }
+    const px = cam.x, py = cam.y;
+    const at = (x, y, z) => { const halfH = ch / 2 / (scale * z); return { x, y: Math.min(y, H - halfH), z }; }; // never look below the ground
+    if (engine && intro > 0) { // from the enemies back to the slingshot
+      const t = 1 - intro / INTRO, e = t < 0.3 ? 0 : ((t - 0.3) / 0.7) ** 2 * (3 - 2 * ((t - 0.3) / 0.7)), a = at(1230 - t * 60, 470, 1.6 - t * 0.12);
+      Object.assign(cam, { x: a.x + (home.x - a.x) * e, y: a.y + (home.y - a.y) * e, z: a.z + (1 - a.z) * e });
+    } else {
+      if (engine && !calm) {
+        const p = projectiles.find((q) => !q.dead);
+        if ((state === 'winwait' || state === 'winleave') && lastKill) { goal = at(home.x + (lastKill.x - home.x) * 0.75, lastKill.y, 1.42); speed = 3.2; }
+        else if (state === 'fly' && p) { const x = Math.max(200, Math.min(W - 100, p.position.x)); goal = at(home.x + (x - home.x) * 0.3, home.y + (Math.max(100, p.position.y) - home.y) * 0.2, 1.13); speed = 2.6; }
+      }
+      const k = 1 - Math.exp(-dt * speed); for (const c of ['x', 'y', 'z']) cam[c] += (goal[c] - cam[c]) * k;
+      if (goal === home && Math.abs(cam.z - 1) < 0.002 && Math.abs(cam.x - home.x) < 0.5) Object.assign(cam, home);
+    }
+    if (dt > 0) { cam.vx = (cam.x - px) * scale * cam.z; cam.vy = (cam.y - py) * scale * cam.z; }
+  }
+
+  // ---------- 3D picture ----------
+  const GFX = ['auto', 'high', 'mid', 'low'];
+  let film = null, filmFailed = false, frames = 0, spent = 0, autoLevel = 'high';
+  let glCanvas = document.getElementById('gl'), lost = 0;
+  function filmOf() {
+    const q = save.gfx === 'auto' ? autoLevel : save.gfx;
+    if (q === 'low' || filmFailed) return null;
+    if (!film) {
+      try { film = window.AFScene ? window.AFScene.create(glCanvas) : null; } catch (e) { film = null; }
+      if (!film) { filmFailed = true; return null; }
+      glCanvas.addEventListener('webglcontextlost', () => { // phones do this to save memory: start again on a new canvas
+        const fresh = document.createElement('canvas'); fresh.id = 'gl'; glCanvas.replaceWith(fresh); glCanvas = fresh; film = null;
+        if (++lost > 1) autoLevel = 'mid'; if (lost > 3) filmFailed = true;
+      }, { once: true });
+    }
+    film.setQuality(q); return film;
+  }
+  function watchSpeed(ms) { // on "auto" a slow phone gets a simpler picture
+    if (save.gfx !== 'auto' || filmFailed || autoLevel === 'low' || ms > 400) return;
+    frames++; if (frames < 25) return; // the first pictures are slow everywhere
+    spent += ms; if (frames < 85) return;
+    if (spent / 60 > (autoLevel === 'high' ? 24 : 38)) autoLevel = autoLevel === 'high' ? 'mid' : 'low';
+    frames = 0; spent = 0;
+  }
+  const idle = { rose: { id: 'menu' }, wait: [] };
+  const menuCast = [{ x: 1130, terror: false }, { x: 1255, terror: true }, { x: 1385, terror: false }].map((c, i) => ({ kind: 'pest', position: { x: c.x, y: G - 45 }, angle: 0, r: 44, blink: i * 0.37, terror: c.terror, armor: c.terror }));
+  function drawFilm(f, focus) {
+    const flowers = [], hold = engine ? (state === 'aim' && current ? (dragging ? pull : SLING) : null) : SLING;
+    if (hold) flowers.push({ key: idle.rose, x: hold.x, y: hold.y, r: 20, angle: 0, type: engine ? current : 'rose', lookX: 1200, lookY: 600 });
+    if (engine) {
+      queue.forEach((t, i) => { const left = queue.length - i; flowers.push({ key: idle.wait[left] || (idle.wait[left] = { left }), x: SLING.x - 60 - i * 46, y: G - 17 - Math.abs(Math.sin(clock * 3 + i)) * 4, r: 16, angle: 0, type: t, lookX: SLING.x + 300, lookY: G - 100, z: 0.3 }); });
+      for (const p of projectiles) if (!p.dead) flowers.push({ key: p, x: p.position.x, y: p.position.y, r: p.r, angle: p.angle, type: p.ft, lookX: p.position.x + p.velocity.x * 10, lookY: p.position.y + p.velocity.y * 10, vx: p.velocity.x, vy: p.velocity.y, happy: p.happy, flying: true });
+      for (const l of leavers) flowers.push({ key: l, x: l.x, y: l.y, r: l.r, angle: l.angle, type: l.ft, lookX: l.x, lookY: l.y - 10, happy: true, size: Math.min(1, (1.6 - l.t) / 0.4) });
+    }
+    const j = shake > 0.5 && !calm ? shake : 0;
+    f.render({ cw, ch, dpr, clock, time, theme: engine ? themeOf(levelIdx) : 'morning', cam: { x: cam.x - (Math.random() - 0.5) * j, y: cam.y - (Math.random() - 0.5) * j, s: scale * cam.z }, pan: { x: cam.vx, y: cam.vy },
+      bodies: engine ? Composite.allBodies(engine.world) : menuCast, flowers, focus, sling: { x: hold ? hold.x : SLING.x + 6, y: hold ? hold.y : SLING.y - 4, held: !!hold }, particles: engine ? particles : [], flash: flash * 0.35, blast });
+  }
+  // Black film bars and the level name.
+  function drawBars() {
+    const k = Math.min(1, intro > 0 ? Math.min(1, intro / 0.5) : slow > 0 ? Math.min(1, slow / 0.3) : 0); if (!engine || k <= 0) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); const b = ch * 0.09 * k; ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, b); ctx.fillRect(0, ch - b, cw, b);
+    if (intro > 0) { ctx.globalAlpha = k; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 14; ctx.font = `800 ${Math.round(Math.min(ch * 0.085, cw * 0.05))}px system-ui, sans-serif`; ctx.fillText(TITLES[levelIdx] || 'Səviyyə ' + (levelIdx + 1), cw / 2, ch * 0.8); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
+  }
+
   function render() {
+    const f = filmOf(); glCanvas.style.display = f ? 'block' : 'none';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
     const sx = shake > 0.5 ? (Math.random() - 0.5) * shake : 0, sy = shake > 0.5 ? (Math.random() - 0.5) * shake : 0;
-    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * (offX + sx), dpr * (offY + sy));
-    drawBackground();
+    const S = scale * cam.z; ctx.setTransform(dpr * S, 0, 0, dpr * S, dpr * (cw / 2 - cam.x * S + sx), dpr * (ch / 2 - cam.y * S + sy));
+    if (!f) drawBackground();
 
     const focus = projectiles[0] ? projectiles[0].position : (dragging ? pull : SLING);
+    if (f) { try { drawFilm(f, focus); } catch (e) { console.error(e); filmFailed = true; } if (dragging) drawTrajectory(); if (engine) drawTexts(); drawBars(); return; }
 
     if (engine) {
       // queue of waiting flowers
@@ -795,32 +955,38 @@
 
       for (const p of particles) {
         ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 0.4));
+        if (p.smoke) { ctx.globalAlpha *= 0.3; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * (1.2 - (p.life / p.max) * 0.7), 0, 7); ctx.fill(); continue; }
         if (p.ring) { ctx.strokeStyle = p.c; ctx.lineWidth = 10 * (p.life / p.max) + 1; ctx.beginPath(); ctx.arc(p.x, p.y, p.rad, 0, 7); ctx.stroke(); continue; }
         ctx.fillStyle = p.c; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
         if (p.shard) { ctx.beginPath(); ctx.moveTo(0, -p.s); ctx.lineTo(p.s * 0.6, p.s); ctx.lineTo(-p.s * 0.6, p.s * 0.4); ctx.fill(); }
         else ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s);
         ctx.restore();
       }
-      ctx.globalAlpha = 1;
-      ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-      for (const t of texts) {
-        ctx.globalAlpha = Math.min(1, t.life / 0.4);
-        ctx.font = `900 ${t.size}px system-ui, sans-serif`;
-        ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 6; ctx.strokeText(t.text, t.x, t.y);
-        ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y);
-      }
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = 1; drawTexts();
       if (flash > 0) { ctx.fillStyle = `rgba(255,240,150,${flash})`; ctx.fillRect(-2000, -2000, 6000, 6000); }
+      drawBars();
     } else {
       // menu backdrop: decorative flower + pest
       drawSlingBack(); drawFlower(SLING.x, SLING.y, 20, 0, 'rose', 1200, 600); drawSlingFront();
     }
   }
 
+  function drawTexts() {
+    ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+    for (const t of texts) {
+      ctx.globalAlpha = Math.min(1, t.life / 0.4);
+      ctx.font = `900 ${t.size}px system-ui, sans-serif`;
+      ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 6; ctx.strokeText(t.text, t.x, t.y);
+      ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   // ---------- Loop ----------
   let last = performance.now(), acc = 0;
   function tick(now) {
-    acc += Math.min(100, now - last); last = now;
+    const dt = Math.min(100, now - last); watchSpeed(now - last); last = now;
+    acc += dt * (slow > 0 ? 0.35 : 1); direct(dt / 1000); music();
     if (engine && state !== 'result') {
       let n = 0;
       while (acc >= STEP && n < 5) { step(); acc -= STEP; n++; }
@@ -843,7 +1009,7 @@
       g.appendChild(b);
     });
   }
-  const openLevels = () => { engine = null; state = 'menu'; ui.hint.classList.add('hidden'); buildGrid(); show('levels'); };
+  const openLevels = () => { engine = null; state = 'menu'; intro = slow = 0; flash = shake = 0; blast = null; camSnap(); ui.hint.classList.add('hidden'); buildGrid(); show('levels'); };
   $('bPlay').onclick = () => { audio(); openLevels(); };
   $('bBack').onclick = () => show('menu');
   $('bMenu').onclick = openLevels;
@@ -854,6 +1020,10 @@
   const soundLabel = () => { $('bSound').textContent = 'Səs: ' + (save.sound ? 'Açıq' : 'Bağlı'); $('bMute').innerHTML = save.sound ? '&#128266;' : '&#128263;'; };
   $('bSound').onclick = $('bMute').onclick = () => { save.sound = !save.sound; persist(); soundLabel(); };
   soundLabel();
+  const GFX_NAMES = { auto: 'Avtomatik', high: 'Yüksək', mid: 'Orta', low: 'Sadə' };
+  const gfxLabel = () => { $('bGfx').textContent = 'Qrafika: ' + (GFX_NAMES[save.gfx] || GFX_NAMES.auto); };
+  $('bGfx').onclick = () => { save.gfx = GFX[(GFX.indexOf(save.gfx) + 1) % GFX.length]; autoLevel = 'high'; frames = spent = 0; persist(); gfxLabel(); };
+  gfxLabel();
 
   // The back button goes up one screen: false means that there is nothing above. MainActivity calls this on Android.
   const goBack = () => {
@@ -872,6 +1042,6 @@
   });
 
   // hook for tests and for MainActivity.java (back)
-  window.__af = { get engine() { return engine; }, get state() { return state; }, loadLevel, back: goBack, get pests() { return alivePests; }, get score() { return score; },
+  window.__af = { get engine() { return engine; }, get state() { return state; }, loadLevel, back: goBack, get pests() { return alivePests; }, get score() { return score; }, get gfx() { return filmFailed ? 'failed' : save.gfx === 'auto' ? autoLevel : save.gfx; }, get armored() { return Composite.allBodies(engine.world).filter((b) => b.armor).length; },
     get proj() { return projectiles.map((p) => ({ x: p.position.x, y: p.position.y, vx: p.velocity.x, vy: p.velocity.y })); } };
 })();
